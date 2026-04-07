@@ -1,0 +1,354 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+.wrap{padding:1rem;max-width:520px;margin:0 auto;}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:1.25rem;margin-bottom:.85rem;}
+.sec{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.85rem;}
+.stats-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:.85rem;}
+.stat{border-radius:8px;padding:.7rem .85rem;}
+.stat.g{background:#E1F5EE;}.stat.b{background:#E6F1FB;}.stat.r{background:#FCEBEB;}
+.stat-l{font-size:11px;margin-bottom:2px;}
+.stat.g .stat-l{color:#0F6E56;}.stat.b .stat-l{color:#185FA5;}.stat.r .stat-l{color:#A32D2D;}
+.stat-v{font-size:18px;font-weight:500;line-height:1.1;}
+.stat.g .stat-v{color:#085041;}.stat.b .stat-v{color:#0C447C;}.stat.r .stat-v{color:#791F1F;}
+.stat-s{font-size:10px;margin-top:1px;}
+.stat.g .stat-s{color:#0F6E56;}.stat.b .stat-s{color:#185FA5;}.stat.r .stat-s{color:#A32D2D;}
+.chart-outer{position:relative;width:100%;height:190px;}
+.legend-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary);}
+.leg-sq{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+.source-note{font-size:11px;color:var(--color-text-secondary);margin-top:6px;}
+.source-note a{color:var(--color-text-info);}
+.field{display:flex;align-items:center;gap:8px;margin-bottom:.75rem;}
+.field:last-child{margin-bottom:0;}
+.fl{font-size:13px;color:var(--color-text-secondary);width:148px;flex-shrink:0;}
+.fi{display:flex;align-items:center;gap:6px;flex:1;}
+.fi input[type=range]{flex:1;min-width:0;}
+.n{width:66px;padding:6px 8px;border-radius:8px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);font-size:14px;font-weight:500;text-align:right;}
+.n:focus{outline:none;box-shadow:0 0 0 2px var(--color-background-info);}
+.u{font-size:13px;color:var(--color-text-secondary);min-width:30px;}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.75rem;}
+.pb{font-size:12px;line-height:1.45;padding:5px 10px;border-radius:8px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;text-align:center;}
+.pb.on{background:#E1F5EE;border-color:#5DCAA5;color:#085041;font-weight:500;}
+.time-block{background:var(--color-background-secondary);border-radius:10px;padding:1rem;}
+.time-row{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;}
+.tg{display:flex;flex-direction:column;gap:4px;flex:1;min-width:110px;}
+.tlbl{font-size:12px;color:var(--color-text-secondary);}
+.ti{padding:9px 10px;border-radius:8px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);font-size:17px;font-weight:500;width:100%;}
+.ti:focus{outline:none;box-shadow:0 0 0 2px var(--color-background-info);}
+.tarrow{font-size:22px;color:var(--color-text-secondary);padding-bottom:2px;}
+.end-box{padding:9px 10px;border-radius:8px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);font-size:17px;font-weight:500;color:var(--color-text-primary);text-align:center;min-width:90px;}
+.dur-note{font-size:12px;color:var(--color-text-secondary);margin-top:.6rem;line-height:1.5;}
+.dur-note strong{color:var(--color-text-primary);font-weight:500;}
+.tax-block{margin-top:.8rem;padding:.85rem 1rem;background:var(--color-background-secondary);border-radius:10px;}
+.tax-row{display:flex;align-items:center;gap:8px;margin-bottom:.5rem;}
+.tax-lbl{font-size:13px;color:var(--color-text-secondary);flex:1;}
+.hint{font-size:11px;color:var(--color-text-secondary);line-height:1.5;margin-top:.4rem;}
+.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:.85rem;}
+.rc{background:var(--color-background-secondary);border-radius:8px;padding:.75rem .85rem;}
+.rl{font-size:11px;color:var(--color-text-secondary);margin-bottom:2px;}
+.rv{font-size:20px;font-weight:500;color:var(--color-text-primary);line-height:1.1;}
+.ru{font-size:11px;color:var(--color-text-secondary);}
+.sug{border-radius:8px;padding:.85rem 1rem;margin-bottom:.7rem;}
+.sug.ok{background:#E1F5EE;border:0.5px solid #5DCAA5;}
+.sug.warn{background:#FAEEDA;border:0.5px solid #EF9F27;}
+.sug.info{background:#E6F1FB;border:0.5px solid #85B7EB;}
+.sug.err{background:#FCEBEB;border:0.5px solid #F09595;}
+.st{font-size:13px;font-weight:500;margin-bottom:3px;}
+.sug.ok .st{color:#085041;}.sug.warn .st{color:#633806;}.sug.info .st{color:#0C447C;}.sug.err .st{color:#791F1F;}
+.sb{font-size:13px;line-height:1.6;}
+.sug.ok .sb{color:#0F6E56;}.sug.warn .sb{color:#854F0B;}.sug.info .sb{color:#185FA5;}.sug.err .sb{color:#A32D2D;}
+.sb strong{font-weight:500;}
+.sug.ok .sb strong{color:#04342C;}.sug.warn .sb strong{color:#412402;}.sug.info .sb strong{color:#042C53;}.sug.err .sb strong{color:#791F1F;}
+.bat-wrap{background:var(--color-background-secondary);border-radius:6px;height:10px;overflow:hidden;margin:.6rem 0 .3rem;}
+.bat-fill{height:100%;border-radius:6px;background:#1D9E75;transition:width .25s;}
+.bat-lbls{display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-secondary);}
+.loading{text-align:center;padding:2rem 1rem;font-size:14px;color:var(--color-text-secondary);}
+.updated{font-size:11px;color:var(--color-text-secondary);margin-top:5px;}
+</style>
+
+<div class="wrap">
+
+  <div class="card">
+    <div class="sec">Pörssisähkön tuntihinnat tänään</div>
+    <div id="loading-area" class="loading">Haetaan hintatietoja...</div>
+    <div id="price-area" style="display:none;">
+      <div class="stats-row">
+        <div class="stat g"><div class="stat-l">Halvin tunti</div><div class="stat-v" id="s-cheap">–</div><div class="stat-s" id="s-cheap-t">–</div></div>
+        <div class="stat b"><div class="stat-l">Päivän keskihinta</div><div class="stat-v" id="s-avg">–</div><div class="stat-s">s/kWh</div></div>
+        <div class="stat r"><div class="stat-l">Kallein tunti</div><div class="stat-v" id="s-exp">–</div><div class="stat-s" id="s-exp-t">–</div></div>
+      </div>
+      <div class="chart-outer"><canvas id="priceChart"></canvas></div>
+      <div class="legend-row">
+        <span class="leg"><span class="leg-sq" style="background:#1D9E75"></span>Halpa &lt;5 s</span>
+        <span class="leg"><span class="leg-sq" style="background:#EF9F27"></span>Kohtalainen 5–10 s</span>
+        <span class="leg"><span class="leg-sq" style="background:#E24B4A"></span>Kallis &gt;10 s</span>
+        <span class="leg"><span class="leg-sq" style="background:rgba(55,138,221,0.65)"></span>Latausikkuna</span>
+      </div>
+      <div class="source-note">Lähde: <a href="https://sahkotin.fi" target="_blank">sahkotin.fi</a> · sis. ALV 25,5 % · <span id="updated-at"></span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec">Akun tiedot</div>
+    <div class="field">
+      <div class="fl">Akun kapasiteetti</div>
+      <div class="fi"><input type="range" min="20" max="130" step="1" value="75" id="cap-s" oninput="syncS('cap')"><input type="number" class="n" id="cap-n" value="75" min="20" max="130" oninput="syncN('cap')"><span class="u">kWh</span></div>
+    </div>
+    <div class="field">
+      <div class="fl">Nykyinen varaus</div>
+      <div class="fi"><input type="range" min="0" max="99" step="1" value="20" id="cur-s" oninput="syncS('cur')"><input type="number" class="n" id="cur-n" value="20" min="0" max="99" oninput="syncN('cur')"><span class="u">%</span></div>
+    </div>
+    <div class="field">
+      <div class="fl">Tavoitevaraus</div>
+      <div class="fi"><input type="range" min="1" max="100" step="1" value="80" id="tgt-s" oninput="syncS('tgt')"><input type="number" class="n" id="tgt-n" value="80" min="1" max="100" oninput="syncN('tgt')"><span class="u">%</span></div>
+    </div>
+    <div class="bat-wrap"><div class="bat-fill" id="bat-fill" style="width:80%"></div></div>
+    <div class="bat-lbls"><span id="bat-from">20 %</span><span id="bat-to">→ 80 %</span></div>
+  </div>
+
+  <div class="card">
+    <div class="sec">Latausnopeus</div>
+    <div class="presets">
+      <button class="pb" onclick="setSpd(2.3,this)">Kotipistoke<br><small>2,3 kW</small></button>
+      <button class="pb on" onclick="setSpd(7.4,this)">Normaali AC<br><small>7,4 kW</small></button>
+      <button class="pb" onclick="setSpd(11,this)">Nopea AC<br><small>11 kW</small></button>
+      <button class="pb" onclick="setSpd(22,this)">Nopea AC<br><small>22 kW</small></button>
+      <button class="pb" onclick="setSpd(50,this)">DC-pika<br><small>50 kW</small></button>
+      <button class="pb" onclick="setSpd(150,this)">DC-huippu<br><small>150 kW</small></button>
+    </div>
+    <div class="field" style="margin-bottom:0;">
+      <div class="fl">Laturin teho</div>
+      <div class="fi"><input type="range" min="1" max="200" step="0.1" value="7.4" id="spd-s" oninput="syncS('spd')"><input type="number" class="n" id="spd-n" value="7.4" min="0.5" max="350" step="0.1" oninput="syncN('spd')"><span class="u">kW</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec">Latausajankohta</div>
+    <div class="time-block">
+      <div class="time-row">
+        <div class="tg">
+          <div class="tlbl">Aloitusaika</div>
+          <input type="time" class="ti" id="start-t" value="22:00" oninput="update()">
+        </div>
+        <div class="tarrow">→</div>
+        <div class="tg">
+          <div class="tlbl">Laskettu lopetusaika</div>
+          <div class="end-box" id="end-box">–</div>
+        </div>
+      </div>
+      <div class="dur-note" id="dur-note">&nbsp;</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec">Siirtomaksu</div>
+    <div class="tax-block">
+      <div class="tax-row">
+        <div class="tax-lbl">Siirtomaksu (snt/kWh)</div>
+        <input type="number" class="n" id="tax-n" value="0" min="0" max="30" step="0.01" oninput="update()" style="width:72px;">
+        <span class="u">s/kWh</span>
+      </div>
+      <div class="hint">Syötä oma siirtomaksusi tai jätä <strong>0</strong> jos et tiedä tai halua ottaa sitä huomioon.<br>Suomalaisten kotitalouksien siirtomaksu on tyypillisesti <strong>3–7 s/kWh</strong> verkkoyhtiöstä riippuen (esim. Caruna ~5–6 s, Helen ~4–5 s, Elenia ~4–6 s).</div>
+    </div>
+  </div>
+
+  <div class="results">
+    <div class="rc"><div class="rl">Tarvittava energia</div><div class="rv" id="r-kwh">–</div><div class="ru">kWh</div></div>
+    <div class="rc"><div class="rl">Latausaika</div><div class="rv" id="r-dur">–</div><div class="ru"></div></div>
+    <div class="rc"><div class="rl">Kokonaishinta</div><div class="rv" id="r-cost">–</div><div class="ru">EUR</div></div>
+  </div>
+  <div class="results" style="margin-top:-.5rem;">
+    <div class="rc"><div class="rl">Pörssihinta (ka.)</div><div class="rv" id="r-spot">–</div><div class="ru">s/kWh</div></div>
+    <div class="rc"><div class="rl">Siirtomaksu</div><div class="rv" id="r-tax">0</div><div class="ru">s/kWh</div></div>
+    <div class="rc"><div class="rl">Yhteensä</div><div class="rv" id="r-allin">–</div><div class="ru">s/kWh</div></div>
+  </div>
+
+  <div id="sug-box"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+let prices = {};
+let chartInst = null;
+let lastFetch = 0;
+const REFRESH_MS = 15 * 60 * 1000;
+
+function pad(h){ return String(((h%24)+24)%24).padStart(2,'0'); }
+function fi(n,d){ return Number(n).toFixed(d).replace('.',','); }
+function fmtDur(m){ const h=Math.floor(m/60),mn=Math.round(m%60); if(h===0) return mn+'min'; return mn>0?h+'h '+mn+'min':h+'h'; }
+function addMins(ts,mins){
+  const [h,m]=ts.split(':').map(Number);
+  const t=h*60+m+Math.round(mins);
+  return pad(Math.floor(t/60))+':'+String(((t%60)+60)%60).padStart(2,'0');
+}
+function getWinHours(ts,durMins){
+  const [h,m]=ts.split(':').map(Number);
+  const start=h*60+m;
+  const hs=new Set();
+  for(let x=start;x<start+Math.max(durMins,60);x+=60) hs.add(Math.floor(x/60)%24);
+  return [...hs];
+}
+function avgHours(hs){ if(!hs.length||!Object.keys(prices).length) return 0; return hs.reduce((s,h)=>s+(prices[h]||0),0)/hs.length; }
+function findOptimal(durH){
+  let best=0,ba=Infinity;
+  for(let s=0;s<24;s++){
+    const hs=[]; for(let i=0;i<Math.ceil(durH);i++) hs.push((s+i)%24);
+    const a=avgHours(hs); if(a<ba){ba=a;best=s;}
+  }
+  return {startH:best,avg:ba};
+}
+function barColor(p){ if(p<5) return '#1D9E75'; if(p<=10) return '#EF9F27'; return '#E24B4A'; }
+
+function buildOrUpdateChart(winH){
+  const isDark=window.matchMedia('(prefers-color-scheme:dark)').matches;
+  const gC=isDark?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.06)';
+  const tC=isDark?'rgba(255,255,255,0.5)':'rgba(0,0,0,0.45)';
+  const nowH=new Date().getHours();
+  const labels=Array.from({length:24},(_,h)=>pad(h));
+  const data=Array.from({length:24},(_,h)=>prices[h]||0);
+  const bg=Array.from({length:24},(_,h)=>winH&&winH.includes(h)?'rgba(55,138,221,0.65)':barColor(prices[h]||0));
+  const bw=Array.from({length:24},(_,h)=>h===nowH?2.5:0);
+  const bc=Array.from({length:24},(_,h)=>h===nowH?'#185FA5':'transparent');
+
+  if(chartInst){
+    chartInst.data.datasets[0].data=data;
+    chartInst.data.datasets[0].backgroundColor=bg;
+    chartInst.data.datasets[0].borderColor=bc;
+    chartInst.data.datasets[0].borderWidth=bw;
+    chartInst.options.scales.y.suggestedMax=Math.max(...data,12)*1.12;
+    chartInst.update('none');
+    return;
+  }
+  chartInst=new Chart(document.getElementById('priceChart'),{
+    type:'bar',
+    data:{labels,datasets:[{data,backgroundColor:bg,borderColor:bc,borderWidth:bw,borderRadius:4,borderSkipped:'bottom'}]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{
+          title:ctx=>pad(ctx[0].dataIndex)+':00 – '+pad(ctx[0].dataIndex+1)+':00',
+          label:ctx=>' '+fi(ctx.parsed.y,2)+' s/kWh'
+        },backgroundColor:isDark?'#1e1e1e':'#fff',borderColor:isDark?'rgba(255,255,255,.12)':'rgba(0,0,0,.1)',borderWidth:1,titleColor:isDark?'#eee':'#111',bodyColor:isDark?'#aaa':'#555',padding:10,cornerRadius:8}
+      },
+      scales:{
+        x:{grid:{color:gC},ticks:{color:tC,font:{size:11},autoSkip:false,maxRotation:0,callback:(_,i)=>i%3===0?pad(i):''}},
+        y:{grid:{color:gC},ticks:{color:tC,font:{size:11},callback:v=>fi(v,1)+' s'},beginAtZero:true,suggestedMax:Math.max(...data,12)*1.12}
+      }
+    }
+  });
+}
+
+function renderStats(){
+  const entries=Object.entries(prices);
+  if(!entries.length) return;
+  let cH=0,eH=0;
+  entries.forEach(([h,p])=>{ if(p<(prices[cH]??Infinity)) cH=+h; if(p>(prices[eH]??-Infinity)) eH=+h; });
+  const avg=entries.reduce((s,[,p])=>s+p,0)/entries.length;
+  document.getElementById('s-cheap').textContent=fi(prices[cH],2)+' s';
+  document.getElementById('s-cheap-t').textContent=pad(cH)+':00–'+pad(cH+1)+':00';
+  document.getElementById('s-avg').textContent=fi(avg,2)+' s';
+  document.getElementById('s-exp').textContent=fi(prices[eH],2)+' s';
+  document.getElementById('s-exp-t').textContent=pad(eH)+':00–'+pad(eH+1)+':00';
+}
+
+async function loadPrices(){
+  const now=Date.now();
+  if(now-lastFetch<REFRESH_MS && Object.keys(prices).length) return;
+  try{
+    const d=new Date();
+    const startUTC=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()-1,21,0,0));
+    const endUTC=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),22,59,0));
+    const url=`https://sahkotin.fi/prices?fix&vat&start=${startUTC.toISOString()}&end=${endUTC.toISOString()}`;
+    const resp=await fetch(url);
+    if(!resp.ok) throw new Error('HTTP '+resp.status);
+    const json=await resp.json();
+
+    prices={};
+    json.prices.forEach(p=>{
+      const utcDate=new Date(p.date);
+      const localH=new Date(utcDate.getTime()+3*3600000).getUTCHours();
+      if(!prices[localH] || utcDate.getTime()>new Date().getTime()-3600000){
+        prices[localH]=parseFloat(p.value);
+      }
+    });
+
+    lastFetch=now;
+    const t=new Date();
+    document.getElementById('updated-at').textContent='Päivitetty '+t.getHours().toString().padStart(2,'0')+':'+t.getMinutes().toString().padStart(2,'0');
+    document.getElementById('loading-area').style.display='none';
+    document.getElementById('price-area').style.display='block';
+    renderStats();
+    update();
+  }catch(e){
+    document.getElementById('loading-area').innerHTML='<div style="color:var(--color-text-danger);font-size:13px;padding:1rem 0;">Hintojen lataus epäonnistui ('+e.message+'). Tarkista verkkoyhteytesi ja päivitä sivu.</div>';
+  }
+}
+
+function syncS(id){ document.getElementById(id+'-n').value=document.getElementById(id+'-s').value; if(id==='spd') document.querySelectorAll('.pb').forEach(b=>b.classList.remove('on')); update(); }
+function syncN(id){ const sl=document.getElementById(id+'-s'); let v=parseFloat(document.getElementById(id+'-n').value)||0; v=Math.min(Math.max(v,parseFloat(sl.min)),parseFloat(sl.max)); sl.value=v; if(id==='spd') document.querySelectorAll('.pb').forEach(b=>b.classList.remove('on')); update(); }
+function setSpd(kw,btn){ document.querySelectorAll('.pb').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); document.getElementById('spd-s').value=kw; document.getElementById('spd-n').value=kw; update(); }
+
+function update(){
+  const cap=parseFloat(document.getElementById('cap-n').value)||75;
+  let cur=parseFloat(document.getElementById('cur-n').value)||0;
+  let tgt=parseFloat(document.getElementById('tgt-n').value)||80;
+  if(tgt<=cur){tgt=Math.min(cur+1,100);document.getElementById('tgt-n').value=tgt;document.getElementById('tgt-s').value=tgt;}
+  const spd=parseFloat(document.getElementById('spd-n').value)||7.4;
+  const taxRate=Math.max(0,parseFloat(document.getElementById('tax-n').value)||0);
+
+  const kwh=((tgt-cur)/100)*cap;
+  const durMins=(kwh/spd)*60;
+
+  document.getElementById('r-kwh').textContent=fi(kwh,1);
+  document.getElementById('bat-fill').style.width=tgt+'%';
+  document.getElementById('bat-from').textContent=cur+' %';
+  document.getElementById('bat-to').textContent='→ '+tgt+' %';
+  document.getElementById('r-dur').textContent=fmtDur(durMins);
+  document.getElementById('r-tax').textContent=fi(taxRate,2);
+
+  const startStr=document.getElementById('start-t').value||'22:00';
+  const calcEnd=addMins(startStr,durMins);
+  document.getElementById('end-box').textContent=calcEnd;
+  document.getElementById('dur-note').innerHTML=fi(kwh,1)+' kWh ÷ '+fi(spd,1)+' kW = <strong>'+fmtDur(durMins)+'</strong> lataukseen';
+
+  if(!Object.keys(prices).length){ buildOrUpdateChart([]); return; }
+
+  const winH=getWinHours(startStr,durMins);
+  buildOrUpdateChart(winH);
+
+  const avgSpot=avgHours(winH);
+  const allIn=avgSpot+taxRate;
+  const totalCost=(kwh*allIn)/100;
+
+  document.getElementById('r-spot').textContent=fi(avgSpot,2);
+  document.getElementById('r-allin').textContent=fi(allIn,2);
+  document.getElementById('r-cost').textContent=fi(totalCost,2);
+
+  const opt=findOptimal(durMins/60);
+  const isOpt=Math.abs(avgSpot-opt.avg)<0.05;
+  const saveEur=(kwh*(avgSpot-opt.avg))/100;
+  const optEndStr=addMins(pad(opt.startH)+':00',durMins);
+
+  let expH=0;
+  Object.entries(prices).forEach(([h,p])=>{ if(p>(prices[expH]??-Infinity)) expH=+h; });
+
+  let html='';
+  if(isOpt){
+    html+=`<div class="sug ok"><div class="st">Optimaalinen latausaika valittu</div><div class="sb">Valitsemasi ikkuna (${startStr}→${calcEnd}) on tänään edullisin ${fmtDur(durMins)}:n lataukselle. Pörssihinta ka. <strong>${fi(avgSpot,2)} s/kWh</strong>${taxRate>0?' + siirtomaksu '+fi(taxRate,2)+' s/kWh':''} = <strong>${fi(allIn,2)} s/kWh</strong>. Arvioitu hinta: <strong>${fi(totalCost,2)} €</strong>.</div></div>`;
+  } else {
+    html+=`<div class="sug warn"><div class="st">Edullisempi latausaika saatavilla</div><div class="sb">Aloittamalla klo <strong>${pad(opt.startH)}:00</strong> (loppu ~${optEndStr}) säästäisit <strong>${fi(saveEur,2)} €</strong> — pörssihinta olisi <strong>${fi(opt.avg,2)} s/kWh</strong> nykyisen ${fi(avgSpot,2)} s/kWh sijaan.</div></div>`;
+  }
+  if(winH.includes(+expH) && prices[expH]>5){
+    html+=`<div class="sug warn"><div class="st">Kallis tunti latausikkunassa</div><div class="sb">Latausaikasi sisältää tunnin ${pad(expH)}:00–${pad(expH+1)}:00 hinnalla <strong>${fi(prices[expH],2)} s/kWh</strong>. Siirrä latausta jos mahdollista.</div></div>`;
+  }
+  if(taxRate>0){
+    html+=`<div class="sug info"><div class="st">Hintaerittely</div><div class="sb">Pörssihinta <strong>${fi(avgSpot,2)} s</strong> + siirtomaksu <strong>${fi(taxRate,2)} s</strong> = kokonaishinta <strong>${fi(allIn,2)} s/kWh</strong>. Siirtomaksun osuus kokonaislaskusta: <strong>${fi((kwh*taxRate/100),2)} €</strong>.</div></div>`;
+  }
+  document.getElementById('sug-box').innerHTML=html;
+}
+
+loadPrices();
+setInterval(loadPrices, REFRESH_MS);
+</script>
